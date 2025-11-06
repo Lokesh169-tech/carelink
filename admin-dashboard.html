@@ -22,7 +22,8 @@
     }
   </style>
 </head>
-<body class="dashboard-page">
+
+<body class="dashboard-page" onload="loadDashboard()">
   <aside class="sidebar">
     <div class="brand-compact">
       <div class="logo-small">CL</div>
@@ -145,8 +146,6 @@
   </main>
 
   <script>
-    const BASE_URL = "http://localhost:5000";
-
     // ✅ Navigation
     const navLinks = document.querySelectorAll('.side-nav a[data-section]');
     const panels = document.querySelectorAll('.section-panel');
@@ -159,7 +158,13 @@
       });
     });
 
-    // ✅ Chart
+    // ✅ Logout
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      alert('You have logged out successfully!');
+      window.location.href = 'index.html';
+    });
+
+    // ✅ Chart (Static)
     const ctx = document.getElementById('adminChart').getContext('2d');
     new Chart(ctx, {
       type: 'line',
@@ -177,91 +182,85 @@
       options: { responsive: true, plugins: { legend: { display: false } } }
     });
 
-    // ✅ Logout
-    document.getElementById('adminLogout').addEventListener('click', () => {
-      alert('You have logged out successfully!');
-      window.location.href = 'login.html';
-    });
+    // ✅ Demo Data (replaces backend)
+    const demoDoctors = [
+      { name: "Dr. Smith", specialty: "Cardiology" },
+      { name: "Dr. Miller", specialty: "Neurology" },
+      { name: "Dr. Rao", specialty: "Orthopedics" }
+    ];
+
+    const demoPatients = [
+      { name: "John Doe", email: "john@example.com" },
+      { name: "Jane Roe", email: "jane@example.com" },
+      { name: "Mark Lee", email: "mark@example.com" },
+      { name: "Sara Khan", email: "sara@example.com" }
+    ];
+
+    const demoAppointments = [
+      { patient_name: "John Doe", doctor_name: "Dr. Smith", date: "2025-11-06", time: "10:00 AM", reason: "Checkup", status: "Done" },
+      { patient_name: "Jane Roe", doctor_name: "Dr. Miller", date: "2025-11-07", time: "12:00 PM", reason: "Headache", status: "Pending" }
+    ];
+
+    const demoPayments = [
+      { patient_name: "John Doe", doctor_name: "Dr. Smith", amount: 500, status: "Paid", date: "2025-11-05" },
+      { patient_name: "Jane Roe", doctor_name: "Dr. Miller", amount: 700, status: "Paid", date: "2025-11-06" }
+    ];
+
+    const demoReports = [
+      { patient: "John Doe", type: "Blood Report", date: "2025-11-04" },
+      { patient: "Jane Roe", type: "X-Ray", date: "2025-11-03" }
+    ];
 
     // ✅ Load Dashboard
-    async function loadDashboard() {
-      try {
-        const [doctorsRes, patientsRes, apptRes, payRes] = await Promise.all([
-          fetch(`${BASE_URL}/doctors`),
-          fetch(`${BASE_URL}/patients`),
-          fetch(`${BASE_URL}/appointments`),
-          fetch(`${BASE_URL}/payments`)
-        ]);
+    function loadDashboard() {
+      document.getElementById('statDoctors').textContent = demoDoctors.length;
+      document.getElementById('statPatients').textContent = demoPatients.length;
+      document.getElementById('statAppts').textContent = demoAppointments.length;
+      document.getElementById('statRevenue').textContent = demoPayments.reduce((sum, p) => sum + p.amount, 0);
 
-        const doctors = await doctorsRes.json();
-        const patients = await patientsRes.json();
-        const appts = await apptRes.json();
-        const payments = await payRes.json();
+      document.getElementById('recents').innerHTML = demoPatients.slice(-5).map(p => `<li>${p.name}</li>`).join('');
+      document.getElementById('doctorsTable').innerHTML = demoDoctors.map(d => `<tr><td>${d.name}</td><td>${d.specialty}</td></tr>`).join('');
+      document.getElementById('patientsTable').innerHTML = demoPatients.map(p => `<tr><td>${p.name}</td><td>${p.email}</td></tr>`).join('');
 
-        document.getElementById('statDoctors').textContent = doctors.length;
-        document.getElementById('statPatients').textContent = patients.length;
-        document.getElementById('statAppts').textContent = appts.length;
-        const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
-        document.getElementById('statRevenue').textContent = totalRevenue;
-
-        const recentsList = document.getElementById('recents');
-        recentsList.innerHTML = patients.slice(-5).map(p => `<li>${p.name}</li>`).join('');
-
-        document.getElementById('doctorsTable').innerHTML = doctors.map(d =>
-          `<tr><td>${d.name}</td><td>${d.specialty}</td></tr>`
-        ).join('');
-
-        document.getElementById('patientsTable').innerHTML = patients.map(p =>
-          `<tr><td>${p.name}</td><td>${p.email}</td></tr>`
-        ).join('');
-
-        loadAppointments();
-        loadPayments();
-      } catch (err) {
-        console.error('Dashboard load error:', err);
-      }
+      loadAppointments();
+      loadPayments();
+      loadReports();
     }
 
     // ✅ Load Appointments
-    async function loadAppointments() {
-      try {
-        const res = await fetch(`${BASE_URL}/appointments`);
-        const appts = await res.json();
-        document.getElementById('appointmentsTable').innerHTML = appts.map(a =>
-          `<tr>
-            <td>${a.patient_name}</td>
-            <td>${a.doctor_name}</td>
-            <td>${a.date}</td>
-            <td>${a.time}</td>
-            <td>${a.reason || '-'}</td>
-            <td>${a.status || 'Pending'}</td>
-          </tr>`
-        ).join('');
-      } catch (err) {
-        console.error('Appointments fetch error:', err);
-      }
+    function loadAppointments() {
+      document.getElementById('appointmentsTable').innerHTML = demoAppointments.map(a => `
+        <tr>
+          <td>${a.patient_name}</td>
+          <td>${a.doctor_name}</td>
+          <td>${a.date}</td>
+          <td>${a.time}</td>
+          <td>${a.reason}</td>
+          <td>${a.status}</td>
+        </tr>`).join('');
     }
 
     // ✅ Load Payments
-    async function loadPayments() {
-      try {
-        const res = await fetch(`${BASE_URL}/payments`);
-        const payments = await res.json();
-        document.getElementById('paymentsTable').innerHTML = payments.map(p =>
-          `<tr>
-            <td>${p.patient_name}</td>
-            <td>${p.doctor_name}</td>
-            <td>₹${p.amount}</td>
-            <td>${p.status}</td>
-            <td>${p.date}</td>
-          </tr>`
-        ).join('');
-      } catch (err) {
-        console.error('Payments fetch error:', err);
-      }
+    function loadPayments() {
+      document.getElementById('paymentsTable').innerHTML = demoPayments.map(p => `
+        <tr>
+          <td>${p.patient_name}</td>
+          <td>${p.doctor_name}</td>
+          <td>₹${p.amount}</td>
+          <td>${p.status}</td>
+          <td>${p.date}</td>
+        </tr>`).join('');
     }
 
-    loadDashboard();
+    // ✅ Load Reports
+    function loadReports() {
+      document.getElementById('reportsTable').innerHTML = demoReports.map(r => `
+        <tr>
+          <td>${r.patient}</td>
+          <td>${r.type}</td>
+          <td>${r.date}</td>
+        </tr>`).join('');
+    }
   </script>
 </body>
 </html>

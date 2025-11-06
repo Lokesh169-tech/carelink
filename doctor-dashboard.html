@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -17,6 +17,21 @@
       padding: 15px 25px;
       text-align: center;
       font-size: 1.5em;
+      position: relative;
+    }
+    .logout {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      position: absolute;
+      right: 25px;
+      top: 15px;
+    }
+    .logout:hover {
+      background: #d90429;
     }
     .container {
       padding: 25px;
@@ -50,19 +65,6 @@
     tr:hover {
       background-color: #f1f1f1;
     }
-    .logout {
-      background: #e63946;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 5px;
-      cursor: pointer;
-      float: right;
-      margin-top: -45px;
-    }
-    .logout:hover {
-      background: #d90429;
-    }
   </style>
 </head>
 <body>
@@ -92,7 +94,7 @@
         <tr>
           <th>ID</th>
           <th>Patient Name</th>
-          <th>Amount</th>
+          <th>Amount (₹)</th>
           <th>Status</th>
         </tr>
       </thead>
@@ -101,48 +103,72 @@
   </div>
 
   <script>
-    const doctorName = localStorage.getItem("doctorName") || "Dr. Sam"; // fallback for testing
+    // ✅ Demo doctor (normally from session/localStorage)
+    const doctorName = localStorage.getItem("doctorName") || "Dr. Sam";
 
-    async function fetchAppointments() {
-      const res = await fetch(`http://localhost:5000/doctor-appointments/${doctorName}`);
-      const data = await res.json();
+    // ✅ Dummy appointment data (frontend-only)
+    const demoAppointments = [
+      { id: 1, patient_name: "John Doe", date: "2025-11-06", time: "10:00 AM", reason: "Routine Checkup" },
+      { id: 2, patient_name: "Jane Roe", date: "2025-11-07", time: "12:30 PM", reason: "Fever & Headache" },
+      { id: 3, patient_name: "Mark Lee", date: "2025-11-08", time: "3:00 PM", reason: "Back Pain" }
+    ];
+
+    // ✅ Dummy payment data (frontend-only)
+    const demoPayments = [
+      { id: 101, patient_name: "John Doe", amount: 500, status: "Paid" },
+      { id: 102, patient_name: "Jane Roe", amount: 700, status: "Pending" },
+      { id: 103, patient_name: "Mark Lee", amount: 400, status: "Paid" }
+    ];
+
+    // ✅ Load Appointments
+    function loadAppointments() {
       const table = document.querySelector("#appointmentsTable tbody");
-      table.innerHTML = data.length
-        ? data.map(a => `
-            <tr>
-              <td>${a.id}</td>
-              <td>${a.patient_name}</td>
-              <td>${a.date}</td>
-              <td>${a.time}</td>
-              <td>${a.reason}</td>
-            </tr>
-          `).join('')
-        : "<tr><td colspan='5'>No appointments yet</td></tr>";
+      if (demoAppointments.length === 0) {
+        table.innerHTML = "<tr><td colspan='5'>No appointments yet</td></tr>";
+        return;
+      }
+      table.innerHTML = demoAppointments
+        .map(a => `
+          <tr>
+            <td>${a.id}</td>
+            <td>${a.patient_name}</td>
+            <td>${a.date}</td>
+            <td>${a.time}</td>
+            <td>${a.reason}</td>
+          </tr>
+        `)
+        .join('');
     }
 
-    async function fetchPayments() {
-      const res = await fetch(`http://localhost:5000/doctor-payments/${doctorName}`);
-      const data = await res.json();
+    // ✅ Load Payments
+    function loadPayments() {
       const table = document.querySelector("#paymentsTable tbody");
-      table.innerHTML = data.length
-        ? data.map(p => `
-            <tr>
-              <td>${p.id}</td>
-              <td>${p.patient_name}</td>
-              <td>${p.amount}</td>
-              <td>${p.status}</td>
-            </tr>
-          `).join('')
-        : "<tr><td colspan='4'>No payments yet</td></tr>";
+      if (demoPayments.length === 0) {
+        table.innerHTML = "<tr><td colspan='4'>No payments yet</td></tr>";
+        return;
+      }
+      table.innerHTML = demoPayments
+        .map(p => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.patient_name}</td>
+            <td>₹${p.amount}</td>
+            <td>${p.status}</td>
+          </tr>
+        `)
+        .join('');
     }
 
+    // ✅ Logout
     function logout() {
       localStorage.clear();
-      window.location.href = "login.html";
+      alert("You have logged out successfully!");
+      window.location.href = "index.html";
     }
 
-    fetchAppointments();
-    fetchPayments();
+    // ✅ Initialize on load
+    loadAppointments();
+    loadPayments();
   </script>
 </body>
 </html>
