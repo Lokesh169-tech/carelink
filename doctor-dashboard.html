@@ -1,0 +1,148 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Dashboard - CareLink</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background-color: #f3f7fa;
+      color: #333;
+    }
+    header {
+      background-color: #0077b6;
+      color: white;
+      padding: 15px 25px;
+      text-align: center;
+      font-size: 1.5em;
+    }
+    .container {
+      padding: 25px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h2 {
+      color: #023e8a;
+      margin-top: 40px;
+      border-bottom: 2px solid #0077b6;
+      padding-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-top: 15px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 12px;
+    }
+    th {
+      background-color: #0077b6;
+      color: white;
+    }
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    .logout {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      float: right;
+      margin-top: -45px;
+    }
+    .logout:hover {
+      background: #d90429;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Doctor Dashboard
+    <button class="logout" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container">
+    <h2>My Appointments</h2>
+    <table id="appointmentsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient Name</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>My Payments</h2>
+    <table id="paymentsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient Name</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const doctorName = localStorage.getItem("doctorName") || "Dr. Sam"; // fallback for testing
+
+    async function fetchAppointments() {
+      const res = await fetch(`http://localhost:5000/doctor-appointments/${doctorName}`);
+      const data = await res.json();
+      const table = document.querySelector("#appointmentsTable tbody");
+      table.innerHTML = data.length
+        ? data.map(a => `
+            <tr>
+              <td>${a.id}</td>
+              <td>${a.patient_name}</td>
+              <td>${a.date}</td>
+              <td>${a.time}</td>
+              <td>${a.reason}</td>
+            </tr>
+          `).join('')
+        : "<tr><td colspan='5'>No appointments yet</td></tr>";
+    }
+
+    async function fetchPayments() {
+      const res = await fetch(`http://localhost:5000/doctor-payments/${doctorName}`);
+      const data = await res.json();
+      const table = document.querySelector("#paymentsTable tbody");
+      table.innerHTML = data.length
+        ? data.map(p => `
+            <tr>
+              <td>${p.id}</td>
+              <td>${p.patient_name}</td>
+              <td>${p.amount}</td>
+              <td>${p.status}</td>
+            </tr>
+          `).join('')
+        : "<tr><td colspan='4'>No payments yet</td></tr>";
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    fetchAppointments();
+    fetchPayments();
+  </script>
+</body>
+</html>

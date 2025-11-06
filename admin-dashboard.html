@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard — CareLink</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .refresh-btn {
+      float: right;
+      background: #4c8bf5;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .refresh-btn:hover {
+      background: #357ae8;
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+  <aside class="sidebar">
+    <div class="brand-compact">
+      <div class="logo-small">CL</div>
+      <div>
+        <div class="brand-title">CareLink Admin</div>
+        <div class="muted small">Hospital Ops</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a data-section="overview" class="active">Dashboard</a>
+      <a data-section="doctors">Manage Doctors</a>
+      <a data-section="patients">Manage Patients</a>
+      <a data-section="appointments">Appointments</a>
+      <a data-section="payments">Payments</a>
+      <a data-section="reports">Reports</a>
+      <a id="adminLogout" class="logout">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="search">
+        <input id="adminSearch" placeholder="Search patients, doctors..." />
+      </div>
+      <div class="profile">
+        <div class="avatar">A</div>
+        <div class="profile-info">
+          <div id="adminName">Admin</div>
+          <div class="muted small">Administrator</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content container">
+      <!-- OVERVIEW -->
+      <div id="overview" class="section-panel">
+        <div class="cards-grid">
+          <div class="stat-card"><small>Total Patients</small><h2 id="statPatients">—</h2></div>
+          <div class="stat-card"><small>Total Doctors</small><h2 id="statDoctors">—</h2></div>
+          <div class="stat-card"><small>Appointments</small><h2 id="statAppts">—</h2></div>
+          <div class="stat-card"><small>Total Revenue (₹)</small><h2 id="statRevenue">—</h2></div>
+        </div>
+
+        <div class="panel-row">
+          <section class="panel wide">
+            <h3>Appointments (7 days)</h3>
+            <canvas id="adminChart" height="120"></canvas>
+          </section>
+
+          <aside class="panel small">
+            <h3>Recent Patients</h3>
+            <ul id="recents" class="list"></ul>
+          </aside>
+        </div>
+      </div>
+
+      <!-- DOCTORS -->
+      <div id="doctors" class="section-panel hide">
+        <div class="panel">
+          <h3>Doctors</h3>
+          <button id="addDoctorBtn" class="btn primary">+ Add Doctor</button>
+          <table class="table">
+            <thead><tr><th>Name</th><th>Specialty</th></tr></thead>
+            <tbody id="doctorsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PATIENTS -->
+      <div id="patients" class="section-panel hide">
+        <div class="panel">
+          <h3>Patients</h3>
+          <table class="table">
+            <thead><tr><th>Name</th><th>Email</th></tr></thead>
+            <tbody id="patientsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS -->
+      <div id="appointments" class="section-panel hide">
+        <div class="panel">
+          <h3>
+            Appointments 
+            <button class="refresh-btn" onclick="loadAppointments()">↻ Refresh</button>
+          </h3>
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th></tr></thead>
+            <tbody id="appointmentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div id="payments" class="section-panel hide">
+        <div class="panel">
+          <h3>
+            Payments 
+            <button class="refresh-btn" onclick="loadPayments()">↻ Refresh</button>
+          </h3>
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="paymentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="reports" class="section-panel hide">
+        <div class="panel">
+          <h3>Reports</h3>
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody id="reportsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const BASE_URL = "http://localhost:5000";
+
+    // ✅ Navigation
+    const navLinks = document.querySelectorAll('.side-nav a[data-section]');
+    const panels = document.querySelectorAll('.section-panel');
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        panels.forEach(p => p.classList.add('hide'));
+        document.getElementById(link.dataset.section).classList.remove('hide');
+      });
+    });
+
+    // ✅ Chart
+    const ctx = document.getElementById('adminChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Appointments',
+          data: [18, 25, 20, 28, 26, 30, 22],
+          borderColor: '#4c8bf5',
+          backgroundColor: 'rgba(76,139,245,0.2)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // ✅ Logout
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      alert('You have logged out successfully!');
+      window.location.href = 'login.html';
+    });
+
+    // ✅ Load Dashboard
+    async function loadDashboard() {
+      try {
+        const [doctorsRes, patientsRes, apptRes, payRes] = await Promise.all([
+          fetch(`${BASE_URL}/doctors`),
+          fetch(`${BASE_URL}/patients`),
+          fetch(`${BASE_URL}/appointments`),
+          fetch(`${BASE_URL}/payments`)
+        ]);
+
+        const doctors = await doctorsRes.json();
+        const patients = await patientsRes.json();
+        const appts = await apptRes.json();
+        const payments = await payRes.json();
+
+        document.getElementById('statDoctors').textContent = doctors.length;
+        document.getElementById('statPatients').textContent = patients.length;
+        document.getElementById('statAppts').textContent = appts.length;
+        const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+        document.getElementById('statRevenue').textContent = totalRevenue;
+
+        const recentsList = document.getElementById('recents');
+        recentsList.innerHTML = patients.slice(-5).map(p => `<li>${p.name}</li>`).join('');
+
+        document.getElementById('doctorsTable').innerHTML = doctors.map(d =>
+          `<tr><td>${d.name}</td><td>${d.specialty}</td></tr>`
+        ).join('');
+
+        document.getElementById('patientsTable').innerHTML = patients.map(p =>
+          `<tr><td>${p.name}</td><td>${p.email}</td></tr>`
+        ).join('');
+
+        loadAppointments();
+        loadPayments();
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+      }
+    }
+
+    // ✅ Load Appointments
+    async function loadAppointments() {
+      try {
+        const res = await fetch(`${BASE_URL}/appointments`);
+        const appts = await res.json();
+        document.getElementById('appointmentsTable').innerHTML = appts.map(a =>
+          `<tr>
+            <td>${a.patient_name}</td>
+            <td>${a.doctor_name}</td>
+            <td>${a.date}</td>
+            <td>${a.time}</td>
+            <td>${a.reason || '-'}</td>
+            <td>${a.status || 'Pending'}</td>
+          </tr>`
+        ).join('');
+      } catch (err) {
+        console.error('Appointments fetch error:', err);
+      }
+    }
+
+    // ✅ Load Payments
+    async function loadPayments() {
+      try {
+        const res = await fetch(`${BASE_URL}/payments`);
+        const payments = await res.json();
+        document.getElementById('paymentsTable').innerHTML = payments.map(p =>
+          `<tr>
+            <td>${p.patient_name}</td>
+            <td>${p.doctor_name}</td>
+            <td>₹${p.amount}</td>
+            <td>${p.status}</td>
+            <td>${p.date}</td>
+          </tr>`
+        ).join('');
+      } catch (err) {
+        console.error('Payments fetch error:', err);
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

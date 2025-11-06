@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CareLink — Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-layout container">
+    <section class="auth-visual">
+      <div class="hero-text">
+        <div class="logo-circle">CL</div>
+        <h1>CareLink Hospital</h1>
+        <p class="lead">Professional hospital management — secure staff & patient portal</p>
+      </div>
+      <div class="hero-image" aria-hidden="true"></div>
+    </section>
+
+    <section class="auth-card">
+      <div class="brand">
+        <div class="logo-small">CL</div>
+        <div>
+          <h2>CareLink</h2>
+          <div class="muted small">Hospital Management System</div>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>Email</label>
+        <input id="loginEmail" type="email" placeholder="you@carelink.com" required>
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" required>
+
+        <label>Role</label>
+        <select id="loginRole" class="input" required>
+          <option value="">-- Select role --</option>
+          <option value="admin">Admin</option>
+          <option value="doctor">Doctor</option>
+          <option value="patient">Patient</option>
+        </select>
+
+        <div class="row">
+          <button class="btn primary" type="submit">Sign in</button>
+          <a class="btn ghost" href="register.html">Create account</a>
+        </div>
+
+        <p id="loginMsg" class="muted" style="margin-top:10px"></p>
+      </form>
+
+      <p class="helper muted" style="margin-top:14px">Demo frontend — login redirects to role dashboard. Backend integration later.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

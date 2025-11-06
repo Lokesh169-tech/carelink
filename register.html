@@ -1,0 +1,65 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CareLink — Register</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-layout container">
+    <!-- Left visual -->
+    <section class="auth-visual">
+      <div class="hero-text">
+        <div class="logo-circle">CL</div>
+        <h1>Join CareLink</h1>
+        <p class="lead">Create your hospital account — patients, doctors, and admins welcome</p>
+      </div>
+      <div class="hero-image" aria-hidden="true"></div>
+    </section>
+
+    <!-- Register card -->
+    <section class="auth-card">
+      <div class="brand">
+        <div class="logo-small">CL</div>
+        <div>
+          <h2>Register</h2>
+          <div class="muted small">Create a new CareLink account</div>
+        </div>
+      </div>
+
+      <form id="registerForm" class="form">
+        <label>Full Name</label>
+        <input id="regName" type="text" placeholder="Your full name" required>
+
+        <label>Email</label>
+        <input id="regEmail" type="email" placeholder="you@carelink.com" required>
+
+        <label>Password</label>
+        <input id="regPassword" type="password" placeholder="Enter password" required>
+
+        <label>Role</label>
+        <select id="regRole" class="input" required>
+          <option value="">-- Select role --</option>
+          <option value="admin">Admin</option>
+          <option value="doctor">Doctor</option>
+          <option value="patient">Patient</option>
+        </select>
+
+        <div class="row">
+          <button class="btn primary" type="submit">Register</button>
+          <a class="btn ghost" href="index.html">Back to Login</a>
+        </div>
+
+        <p id="registerMsg" class="muted" style="margin-top:10px"></p>
+      </form>
+
+      <p class="helper muted" style="margin-top:14px">
+        Already have an account? <a href="index.html">Sign in here</a>.
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

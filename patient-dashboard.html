@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Patient Dashboard — CareLink</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* 💳 Payment Modal */
+    .modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0,0,0,0.5);
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0s, opacity 0.3s;
+    }
+    .modal.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    .modal-content h3 {
+      margin-bottom: 15px;
+      color: #0077b6;
+    }
+    .modal-content input {
+      width: 90%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .modal-content button {
+      background: #0077b6;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .modal-content button:hover {
+      background: #023e8a;
+    }
+    .cancel {
+      background: #aaa;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+
+<body class="dashboard-page">
+  <aside class="sidebar">
+    <div class="brand-compact">
+      <div class="logo-small">CL</div>
+      <div>
+        <div class="brand-title">Patient Panel</div>
+        <div class="muted small">My Health</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a data-section="pOverview" class="active">Dashboard</a>
+      <a data-section="book">Book Appointment</a>
+      <a data-section="myAppointments">My Appointments</a>
+      <a data-section="reports">My Reports</a>
+      <a data-section="bills">Bills</a>
+      <a id="patLogout" class="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="search">
+        <input id="patSearch" placeholder="Search my records..." />
+      </div>
+      <div class="profile">
+        <div class="avatar">P</div>
+        <div class="profile-info">
+          <div id="patName">Patient</div>
+          <div class="muted small">Member</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content container">
+      <!-- ✅ Dashboard Overview -->
+      <div id="pOverview" class="section-panel">
+        <div class="cards-grid">
+          <div class="stat-card">
+            <small>Upcoming Appointment</small>
+            <h2 id="patNext">—</h2>
+          </div>
+          <div class="stat-card">
+            <small>Pending Bills</small>
+            <h2 id="patBills">—</h2>
+          </div>
+          <div class="stat-card">
+            <small>Reports Available</small>
+            <h2 id="patReports">—</h2>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Recent Visits</h3>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Doctor</th><th>Notes</th></tr></thead>
+            <tbody id="patVisits">
+              <tr><td>Oct 28, 2025</td><td>Dr. Ramesh</td><td>Routine checkup</td></tr>
+              <tr><td>Sep 10, 2025</td><td>Dr. Anjali</td><td>Follow-up</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ✅ Book Appointment -->
+      <div id="book" class="section-panel hide">
+        <div class="panel">
+          <h3>Book Appointment</h3>
+          <form id="bookForm" class="form">
+            <label>Doctor</label>
+            <select id="bookDoctor" required>
+              <option value="">Select Doctor</option>
+              <option>Dr. Ramesh (Cardiology)</option>
+              <option>Dr. Anjali (Dermatology)</option>
+              <option>Dr. Arun (Neurology)</option>
+            </select>
+
+            <label>Date & Time</label>
+            <input id="bookDate" type="date" required />
+            <input id="bookTime" type="time" required />
+
+            <label>Reason</label>
+            <input id="bookReason" placeholder="Reason (e.g., checkup)" required />
+
+            <div style="margin-top:10px">
+              <button class="btn primary" type="submit">Book Appointment</button>
+            </div>
+          </form>
+
+          <p id="bookMsg" style="margin-top:10px;font-weight:bold;"></p>
+        </div>
+      </div>
+
+      <!-- ✅ My Appointments -->
+      <div id="myAppointments" class="section-panel hide">
+        <div class="panel">
+          <h3>My Appointments</h3>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Reason</th><th>Status</th></tr></thead>
+            <tbody id="appointmentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ✅ Reports -->
+      <div id="reports" class="section-panel hide">
+        <div class="panel">
+          <h3>My Reports</h3>
+          <ul id="myReports" class="list">
+            <li>Blood Test Report — 25 Oct 2025</li>
+            <li>X-Ray — 10 Sep 2025</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ✅ Bills -->
+      <div id="bills" class="section-panel hide">
+        <div class="panel">
+          <h3>Bills</h3>
+          <table class="table">
+            <thead>
+              <tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="billsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 💳 Payment Modal -->
+  <div id="paymentModal" class="modal">
+    <div class="modal-content">
+      <h3>Make Payment</h3>
+      <p id="payAmountText">Amount: ₹0</p>
+      <input id="cardName" placeholder="Cardholder Name" />
+      <input id="cardNumber" maxlength="16" placeholder="Card Number" />
+      <input id="expiry" placeholder="MM/YY" />
+      <input id="cvv" maxlength="3" placeholder="CVV" type="password" />
+      <div style="margin-top:10px;">
+        <button id="confirmPayBtn">Pay Now</button>
+        <button class="cancel" onclick="closePaymentModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = "http://localhost:5000";
+    let currentPayment = {};
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const bookForm = document.getElementById("bookForm");
+      const msg = document.getElementById("bookMsg");
+      const user = JSON.parse(sessionStorage.getItem("carelink_user"));
+
+      if (!user) {
+        alert("⚠️ Please login first!");
+        window.location.href = "index.html";
+        return;
+      }
+
+      loadBills(user.id);
+      loadAppointments(user.id);
+
+      if (bookForm) {
+        bookForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const doctor = document.getElementById("bookDoctor").value;
+          const date = document.getElementById("bookDate").value;
+          const time = document.getElementById("bookTime").value;
+          const reason = document.getElementById("bookReason").value;
+
+          try {
+            const res = await fetch(`${BASE_URL}/appointments`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                patient_id: user.id,
+                doctor_name: doctor,
+                date,
+                time,
+                reason,
+              }),
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+              msg.textContent = "✅ Appointment booked successfully!";
+              msg.style.color = "green";
+              bookForm.reset();
+              loadAppointments(user.id);
+              loadBills(user.id);
+            } else {
+              msg.textContent = "❌ " + (data.message || "Failed to book.");
+              msg.style.color = "red";
+            }
+          } catch (err) {
+            msg.textContent = "⚠️ Server error: " + err.message;
+            msg.style.color = "red";
+          }
+        });
+      }
+    });
+
+    // ✅ Fetch Appointments
+    async function loadAppointments(patientId) {
+      try {
+        const res = await fetch(`${BASE_URL}/appointments?patient_id=${patientId}`);
+        const appointments = await res.json();
+        const table = document.getElementById("appointmentsTable");
+
+        if (!appointments.length) {
+          table.innerHTML = "<tr><td colspan='5'>No appointments yet.</td></tr>";
+          return;
+        }
+
+        table.innerHTML = appointments.map(a => `
+          <tr>
+            <td>${a.date}</td>
+            <td>${a.time}</td>
+            <td>${a.doctor_name}</td>
+            <td>${a.reason}</td>
+            <td>${a.status || "Pending"}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        console.error("Error loading appointments:", err);
+      }
+    }
+
+    // ✅ Fetch and display bills
+    async function loadBills(patientId) {
+      try {
+        const res = await fetch(`${BASE_URL}/patient-bills/${patientId}`);
+        const bills = await res.json();
+
+        const table = document.getElementById("billsTable");
+        if (!bills.length) {
+          table.innerHTML = "<tr><td colspan='5'>No bills found.</td></tr>";
+          return;
+        }
+
+        table.innerHTML = bills.map((b) => `
+          <tr>
+            <td>${b.date}</td>
+            <td>${b.description}</td>
+            <td>₹${b.amount}</td>
+            <td>${b.status}</td>
+            <td>
+              ${
+                b.status === "Pending"
+                  ? `<button class="btn small" onclick="openPaymentModal(${b.id}, ${b.amount}, ${b.doctor_id}, ${b.patient_id})">Pay</button>`
+                  : `<button class="btn small disabled">Paid</button>`
+              }
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        console.error("Error loading bills:", err);
+      }
+    }
+
+    // 💳 Open payment modal
+    function openPaymentModal(billId, amount, doctorId, patientId) {
+      currentPayment = { billId, amount, doctorId, patientId };
+      document.getElementById("payAmountText").textContent = `Amount: ₹${amount}`;
+      document.getElementById("paymentModal").classList.add("active");
+    }
+
+    // 💳 Close modal
+    function closePaymentModal() {
+      document.getElementById("paymentModal").classList.remove("active");
+    }
+
+    // 💳 Confirm payment
+    document.getElementById("confirmPayBtn").addEventListener("click", async () => {
+      const { billId, amount, doctorId, patientId } = currentPayment;
+      closePaymentModal();
+      try {
+        const res = await fetch(`${BASE_URL}/make-payment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ billId, doctorId, patientId, amount }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert("✅ Payment successful!");
+          loadBills(patientId);
+        } else {
+          alert("❌ " + (data.message || "Payment failed."));
+        }
+      } catch (err) {
+        alert("⚠️ Server error: " + err.message);
+      }
+    });
+
+    // Navigation
+    const navLinks = document.querySelectorAll('.side-nav a[data-section]');
+    const panels = document.querySelectorAll('.section-panel');
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.forEach(l => l.classList.remove('active'));
+        panels.forEach(p => p.classList.add('hide'));
+        link.classList.add('active');
+        document.getElementById(link.dataset.section).classList.remove('hide');
+      });
+    });
+
+    // Logout
+    document.getElementById('patLogout').addEventListener('click', () => {
+      alert('Logged out successfully!');
+      sessionStorage.clear();
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>
